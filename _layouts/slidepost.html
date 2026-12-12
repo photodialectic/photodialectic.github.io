@@ -55,7 +55,7 @@
           color 0.3s;
       }
 
-      nav {
+      nav:not(.slide-nav) {
         max-width: 1400px;
         margin: 0 auto;
         display: flex;
@@ -66,16 +66,16 @@
         padding: 2rem 1.5rem;
         border-bottom: 1px solid var(--border-subtle);
       }
-      nav a {
+      nav:not(.slide-nav) a {
         color: var(--text);
         font-weight: 400;
         text-decoration: none;
         transition: opacity 0.2s;
       }
-      nav a:hover {
+      nav:not(.slide-nav) a:hover {
         opacity: 0.6;
       }
-      nav .sep {
+      nav:not(.slide-nav) .sep {
         color: var(--border);
       }
       .theme-toggle {
@@ -103,7 +103,14 @@
 
       article > header {
         max-width: 720px;
-        margin: 0 auto 4rem;
+        margin: 0 auto;
+        padding: 2rem 0 4rem;
+        min-height: calc(100vh - 6rem);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        scroll-snap-align: center;
+        scroll-snap-stop: always;
       }
 
       article > header h1 {
@@ -206,11 +213,32 @@
         z-index: 100;
         display: flex;
         flex-direction: row;
+        flex-wrap: nowrap;
         gap: 0.75rem;
         background: var(--card-bg);
         border: 1px solid var(--border);
         padding: 0.75rem 1rem;
         border-radius: 2rem;
+        max-width: calc(100vw - 2rem);
+      }
+
+      .slide-nav-back {
+        display: flex;
+        align-items: center;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        white-space: nowrap;
+        transition: opacity 0.2s;
+      }
+      .slide-nav-back:hover {
+        opacity: 0.6;
+      }
+      .slide-nav-sep {
+        width: 1px;
+        align-self: stretch;
+        background: var(--border);
+        margin: 0.1rem 0;
       }
 
       .slide-nav-item {
@@ -251,23 +279,34 @@
           padding: 0.75rem 1.25rem;
         }
 
+        .slide-nav-item {
+          position: relative;
+        }
+
         .slide-nav-label {
           display: block;
+          position: absolute;
+          bottom: calc(100% + 0.6rem);
+          left: 50%;
+          transform: translateX(-50%) translateY(4px);
           font-size: 0.85rem;
           color: var(--text-muted);
-          opacity: 0;
+          background: var(--card-bg);
+          border: 1px solid var(--border);
+          border-radius: 6px;
+          padding: 0.25rem 0.6rem;
           white-space: nowrap;
-          max-width: 0;
-          overflow: hidden;
+          opacity: 0;
+          pointer-events: none;
           transition:
             opacity 0.2s,
-            max-width 0.2s;
+            transform 0.2s;
         }
 
         .slide-nav-item:hover .slide-nav-label,
         .slide-nav-item.active .slide-nav-label {
           opacity: 1;
-          max-width: 200px;
+          transform: translateX(-50%) translateY(0);
         }
       }
 
@@ -277,10 +316,15 @@
           padding: 0;
         }
 
-        nav {
+        nav:not(.slide-nav) {
           padding: 1.5rem 1rem;
           gap: 1rem;
           font-size: 0.85rem;
+        }
+
+        .slide-nav {
+          padding: 0.6rem 0.75rem;
+          gap: 0.45rem;
         }
 
         .theme-toggle {
@@ -293,7 +337,8 @@
         }
 
         article > header {
-          margin-bottom: 2rem;
+          min-height: calc(100vh - 5rem);
+          padding-bottom: 2rem;
         }
 
         article > header h1 {
@@ -331,8 +376,13 @@
           padding: 1.5rem 0.75rem 4rem;
         }
 
-        nav {
+        nav:not(.slide-nav) {
           padding: 1rem 0.75rem;
+        }
+
+        .slide-nav {
+          padding: 0.5rem 0.6rem;
+          gap: 0.4rem;
         }
 
         .slide-animation {
@@ -367,7 +417,10 @@
       </button>
     </nav>
 
-    <nav class="slide-nav" aria-label="Slide navigation"></nav>
+    <nav class="slide-nav" aria-label="Slide navigation">
+      <a class="slide-nav-back" href="/talks/">talks</a>
+      <span class="slide-nav-sep" aria-hidden="true"></span>
+    </nav>
 
     <article>
       <header>
@@ -415,22 +468,37 @@
           }
         });
 
-      // Generate slide navigation
+      // Generate slide navigation (the title acts as slide 0, then each .slide)
+      const titleSlide = document.querySelector("article > header");
       const slides = document.querySelectorAll(".slide");
       const slideNav = document.querySelector(".slide-nav");
 
-      slides.forEach((slide, index) => {
-        // Add ID to slide for navigation
-        slide.id = `slide-${index}`;
+      // Navigation targets in display order, plus matching labels.
+      const navTargets = [];
+      const navTitles = [];
 
-        // Get slide title from h2 or use slide number
+      if (titleSlide) {
+        titleSlide.id = "slide-0";
+        const h1 = titleSlide.querySelector("h1");
+        navTargets.push(titleSlide);
+        navTitles.push(h1 ? h1.textContent : "Title");
+      }
+
+      slides.forEach((slide) => {
+        slide.id = `slide-${navTargets.length}`;
         const heading = slide.querySelector(".slide-text h2");
-        const title = heading ? heading.textContent : `Slide ${index + 1}`;
+        navTargets.push(slide);
+        navTitles.push(
+          heading ? heading.textContent : `Slide ${navTargets.length}`,
+        );
+      });
 
-        // Create nav item
+      navTargets.forEach((target, index) => {
+        const title = navTitles[index];
+
         const navItem = document.createElement("a");
         navItem.className = "slide-nav-item";
-        navItem.href = `#slide-${index}`;
+        navItem.href = `#${target.id}`;
         navItem.setAttribute("aria-label", `Go to ${title}`);
 
         const dot = document.createElement("span");
@@ -448,7 +516,7 @@
         // Smooth scroll on click
         navItem.addEventListener("click", (e) => {
           e.preventDefault();
-          slide.scrollIntoView({ behavior: "smooth", block: "center" });
+          target.scrollIntoView({ behavior: "smooth", block: "center" });
         });
       });
 
@@ -459,11 +527,11 @@
         (entries) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
-              // Fade in slide
+              // Fade in slide (the title is always visible and unaffected)
               entry.target.classList.add("active");
 
               // Update active nav item
-              const index = Array.from(slides).indexOf(entry.target);
+              const index = navTargets.indexOf(entry.target);
               navItems.forEach((item, i) => {
                 item.classList.toggle("active", i === index);
               });
@@ -490,8 +558,8 @@
           const currentIndex = Array.from(navItems).findIndex((item) =>
             item.classList.contains("active"),
           );
-          const nextIndex = Math.min(currentIndex + 1, slides.length - 1);
-          slides[nextIndex].scrollIntoView({
+          const nextIndex = Math.min(currentIndex + 1, navTargets.length - 1);
+          navTargets[nextIndex].scrollIntoView({
             behavior: "smooth",
             block: "center",
           });
@@ -501,16 +569,22 @@
             item.classList.contains("active"),
           );
           const prevIndex = Math.max(currentIndex - 1, 0);
-          slides[prevIndex].scrollIntoView({
+          navTargets[prevIndex].scrollIntoView({
             behavior: "smooth",
             block: "center",
           });
         }
       });
 
-      slides.forEach((slide) => {
-        observer.observe(slide);
+      navTargets.forEach((target) => {
+        observer.observe(target);
       });
+
+      // Always start on the title slide, no browser scroll-restoration jump.
+      if ("scrollRestoration" in history) {
+        history.scrollRestoration = "manual";
+      }
+      window.scrollTo(0, 0);
     </script>
   </body>
 </html>
