@@ -1,0 +1,1115 @@
+---
+layout: slidepost
+title: Engineering Fulfillment
+description: Order, maintenance, and reclaiming agency from AI harnesses.
+---
+
+<style>
+  /* -------- Pendulum intro -------- */
+  .order-pendulum {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    width: min(100%, 380px);
+  }
+  .order-arena {
+    position: relative;
+    width: 240px;
+    height: 240px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .order-dot {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--text-heading);
+    opacity: 0;
+    transition:
+      transform 0.5s ease-out,
+      opacity 0.5s ease-out;
+  }
+  .order-arena.ordered .order-dot {
+    opacity: 1;
+  }
+  .order-toggle {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.75rem;
+    padding: 0.4rem 0.7rem;
+    cursor: pointer;
+    border-radius: 6px;
+    transition:
+      opacity 0.2s,
+      border-color 0.2s;
+  }
+  .order-toggle:hover {
+    opacity: 0.7;
+  }
+  .order-caption {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-align: center;
+    min-height: 1.4em;
+  }
+
+  /* -------- Shipping pillar -------- */
+  .pillar-stage {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+    padding: 1rem;
+  }
+  .pillar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .pillar-arch {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+    opacity: 0;
+    transform: translateX(6px);
+    transition:
+      opacity 0.6s ease-out,
+      transform 0.6s ease-out;
+  }
+  .pillar-col {
+    border: 1px solid var(--border);
+    border-radius: 10px 10px 0 0;
+    padding: 1rem 0.7rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    position: relative;
+  }
+  .pillar-col.build {
+    border-color: #4444ff;
+  }
+  .pillar-col.maintain {
+    border-color: #22aa66;
+  }
+  .pillar-name {
+    font-size: 0.68rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    text-align: center;
+  }
+  .pillar-col.build .pillar-name {
+    color: #4444ff;
+  }
+  .pillar-col.maintain .pillar-name {
+    color: #22aa66;
+  }
+  .pillar-block {
+    width: 3.2rem;
+    height: 0.85rem;
+    border-radius: 3px;
+    opacity: 0.35;
+    transition:
+      opacity 1.4s ease-out,
+      background-color 0.8s ease-out;
+  }
+  .pillar-col.build .pillar-block {
+    background: #4444ff;
+  }
+  .pillar-col.maintain .pillar-block {
+    background: #22aa66;
+  }
+  .pillar-stage.reveal .pillar-block {
+    opacity: 1;
+  }
+  .pillar-stage.reveal .pillar-arch {
+    opacity: 1;
+    transform: translateX(0);
+    color: #ff8800;
+  }
+
+  /* -------- Four layers stack -------- */
+  .layers {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    width: min(100%, 380px);
+  }
+  .layer {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+    cursor: pointer;
+    transition:
+      border-color 0.25s,
+      background 0.25s,
+      box-shadow 0.25s;
+  }
+  .layer:hover {
+    border-color: var(--text);
+  }
+  .layer:focus-visible {
+    outline: 2px solid #4444ff;
+    outline-offset: 2px;
+  }
+  .layer-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+  .layer-step {
+    font-size: 0.65rem;
+    font-weight: bold;
+    color: #4444ff;
+    letter-spacing: 0.06em;
+  }
+  .layer-name {
+    font-weight: bold;
+    color: var(--text-heading);
+    font-size: 1rem;
+  }
+  .layer-desc {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition:
+      max-height 0.4s ease-out,
+      opacity 0.4s ease-out,
+      margin-top 0.4s ease-out;
+  }
+  .layer.open {
+    border-color: #ff8800;
+    box-shadow: 0 0 0 4px rgba(255, 136, 0, 0.12);
+  }
+  .layer.open .layer-desc {
+    max-height: 6rem;
+    opacity: 1;
+    margin-top: 0.5rem;
+  }
+  .layer-fallthrough {
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--text-subtle);
+    letter-spacing: 0.14em;
+  }
+
+  /* -------- Lost list -------- */
+  .lost-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: min(100%, 380px);
+    padding: 1rem;
+  }
+  .lost-item {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.9rem 1rem;
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+    cursor: pointer;
+    transition:
+      border-color 0.25s,
+      transform 0.25s;
+  }
+  .lost-item:hover,
+  .lost-item.open {
+    border-color: #d22;
+  }
+  .lost-item.open {
+    transform: translateX(4px);
+  }
+  .lost-marker {
+    flex: 0 0 auto;
+    width: 0.55rem;
+    height: 0.55rem;
+    margin-top: 0.35rem;
+    border: 1.5px solid #d22;
+    border-radius: 50%;
+    transition: background 0.25s;
+  }
+  .lost-item.open .lost-marker {
+    background: #d22;
+  }
+  .lost-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .lost-name {
+    font-weight: bold;
+    color: var(--text-heading);
+  }
+  .lost-detail {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition:
+      max-height 0.4s ease-out,
+      opacity 0.4s ease-out;
+  }
+  .lost-item.open .lost-detail {
+    max-height: 8rem;
+    opacity: 1;
+  }
+
+  /* -------- Friction dial -------- */
+  .friction-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.75rem;
+    width: min(100%, 380px);
+    padding: 1rem;
+  }
+  .friction-dial-wrap {
+    position: relative;
+    width: 180px;
+    height: 180px;
+  }
+  .friction-dial {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    cursor: grab;
+    touch-action: none;
+  }
+  .friction-dial:active {
+    cursor: grabbing;
+  }
+  .friction-track {
+    position: absolute;
+    inset: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--border-subtle);
+  }
+  .friction-pointer {
+    position: absolute;
+    left: calc(50% - 2px);
+    top: 16px;
+    width: 4px;
+    height: 74px;
+    border-radius: 2px;
+    background: #ff8800;
+    transform-origin: 50% 74px;
+    transform: rotate(0deg);
+    box-shadow: 0 0 0 3px rgba(255, 136, 0, 0.14);
+  }
+  .friction-hub {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ff8800;
+    transform: translate(-50%, -50%);
+  }
+  .friction-readout {
+    font-family: monospace;
+    font-size: 0.85rem;
+    color: var(--text-heading);
+  }
+  .friction-zones {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.4rem;
+    font-size: 0.62rem;
+    color: var(--text-subtle);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-align: center;
+  }
+  .friction-zones span {
+    padding: 0.35rem 0.1rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+  }
+
+  /* -------- Two-form cards -------- */
+  .friction-forms {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: min(100%, 380px);
+    padding: 1rem;
+  }
+  .form-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+  }
+  .form-card.process {
+    border-color: #ff8800;
+  }
+  .form-card.cognitive {
+    border-color: #4444ff;
+  }
+  .form-label {
+    font-size: 0.66rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+  .form-card.process .form-label {
+    color: #ff8800;
+  }
+  .form-card.cognitive .form-label {
+    color: #4444ff;
+  }
+  .form-card p {
+    margin: 0.5rem 0 0;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .form-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+  }
+  .form-chip {
+    font-size: 0.66rem;
+    font-family: monospace;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.2rem 0.55rem;
+    color: var(--text-muted);
+  }
+
+  /* -------- Mapping rules -------- */
+  .mapping {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: min(100%, 380px);
+    padding: 1rem;
+  }
+  .mapping-step {
+    display: grid;
+    grid-template-columns: 0.9rem 1fr;
+    gap: 0.7rem;
+    align-items: baseline;
+    font-size: 0.8rem;
+  }
+  .mapping-rule {
+    font-family: monospace;
+    font-weight: bold;
+    color: #4444ff;
+    font-size: 0.72rem;
+  }
+  .mapping-to {
+    color: var(--text-subtle);
+  }
+  .mapping-layer {
+    color: var(--text-muted);
+  }
+  .mapping-note {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 0.76rem;
+    color: var(--text-subtle);
+    line-height: 1.5;
+  }
+
+  /* -------- Outro quote -------- */
+  .outro-quote {
+    width: min(100%, 380px);
+    border-left: 3px solid #ff8800;
+    padding: 0.5rem 0 0.5rem 1.25rem;
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: var(--text-heading);
+  }
+  .outro-quote .em {
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+</style>
+
+<div class="slide">
+  <div class="slide-text">
+    <h2>Fulfillment Is Bringing Order</h2>
+    <p>
+      The work I find most fulfilling is the work where I can bring order to
+      something. It can be as ordinary as doing the dishes or yard work, or
+      as involved as writing a proposal or an RFC.
+    </p>
+    <p>
+      As a software engineer, I bring order at every level &mdash; I organize
+      my work with lists and Kanban boards, I structure problems through
+      software, and I bring structure to the organization through systems.
+    </p>
+    <p>
+      <em>Click the button</em> to feel the difference between scattered and
+      ordered.
+    </p>
+  </div>
+  <div class="slide-animation">
+    <div class="order-pendulum">
+      <div class="order-arena" id="orderArena">
+        <button
+          class="order-toggle"
+          id="orderToggle"
+          aria-label="Toggle order"
+        >
+          impose order
+        </button>
+      </div>
+      <div class="order-caption" id="orderCaption">
+        twenty-one unordered thoughts
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="slide">
+  <div class="slide-text">
+    <h2>Building, Maintenance, and Shipping</h2>
+    <p>
+      At its core, software engineering is about
+      <strong>building</strong> and <strong>maintaining</strong> software in
+      service of <strong>shipping</strong>.
+    </p>
+    <p>
+      Building is easy to see &mdash; people outside the field grasp it
+      quickly. Maintenance is harder to appreciate, and engineers burned by
+      neglected systems sometimes overcorrect toward it.
+    </p>
+    <p>
+      The process works best when a team understands how building and
+      maintenance depend on each other &mdash; and how both serve shipping.
+    </p>
+    <p>
+      <em>Hover to reveal the arch.</em>
+    </p>
+  </div>
+  <div class="slide-animation">
+    <div class="pillar-stage" id="pillarStage">
+      <div class="pillar">
+        <div class="pillar-col build">
+          <div class="pillar-name">Build</div>
+          <div class="pillar-block"></div>
+          <div class="pillar-block"></div>
+          <div class="pillar-block"></div>
+        </div>
+      </div>
+      <div class="pillar-arch">in service of shipping</div>
+      <div class="pillar">
+        <div class="pillar-col maintain">
+          <div class="pillar-name">Maintain</div>
+          <div class="pillar-block"></div>
+          <div class="pillar-block"></div>
+          <div class="pillar-block"></div>
+          <div class="pillar-block"></div>
+          <div class="pillar-block"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="slide">
+  <div class="slide-text">
+    <h2>The Right Level of Maintenance</h2>
+    <p>
+      To build and maintain well, I need to understand the problem, the
+      organization, and the business.
+    </p>
+    <p>
+      Not every project requires the same level of maintenance. The right
+      balance is a function of those three things.
+    </p>
+    <p>
+      Bad software solves the problem but is too rigid to change. Good
+      software anticipates where it will need to grow. Great software can
+      stretch to solve problems nobody imagined when it was built.
+    </p>
+  </div>
+  <div class="slide-animation">
+    <div class="outro-quote">
+      <span class="em">Bad</span> software solves the problem but is too
+      rigid to change.<br /><br />
+      <strong>Good</strong> software anticipates where it will grow.<br /><br />
+      <strong class="em">Great</strong> software stretches to solve problems
+      nobody imagined.
+    </div>
+  </div>
+</div>
+
+<div class="slide">
+  <div class="slide-text">
+    <h2>Four Layers of Understanding</h2>
+    <p>
+      To maintain code I have to understand how it works. I break that
+      understanding into four layers that build on each other:
+    </p>
+    <ul>
+      <li><strong>Parsing</strong> &mdash; the syntax and structure.</li>
+      <li><strong>Predicting</strong> &mdash; how the logic behaves.</li>
+      <li><strong>Operating</strong> &mdash; changing it without breaking it.</li>
+      <li><strong>Justifying</strong> &mdash; why it was written this way.</li>
+    </ul>
+    <p>
+      When I write code, I move through these layers constantly &mdash; rarely
+      linearly. Every keystroke brings order to something.
+    </p>
+  </div>
+  <div class="slide-animation">
+    <div class="layers" id="layers">
+      <button class="layer" type="button">
+        <span class="layer-head">
+          <span class="layer-step">01</span>
+          <span class="layer-name">Parsing</span>
+        </span>
+        <span class="layer-desc"
+          >Knowing the syntax and how the file structure fits together.</span
+        >
+      </button>
+      <button class="layer" type="button">
+        <span class="layer-head">
+          <span class="layer-step">02</span>
+          <span class="layer-name">Predicting</span>
+        </span>
+        <span class="layer-desc"
+          >Knowing how the logic will behave with different inputs.</span
+        >
+      </button>
+      <button class="layer" type="button">
+        <span class="layer-head">
+          <span class="layer-step">03</span>
+          <span class="layer-name">Operating</span>
+        </span>
+        <span class="layer-desc"
+          >Knowing how to change, extend, or debug the code without breaking
+          it.</span
+        >
+      </button>
+      <button class="layer" type="button">
+        <span class="layer-head">
+          <span class="layer-step">04</span>
+          <span class="layer-name">Justifying</span>
+        </span>
+        <span class="layer-desc"
+          >Knowing why it was written this way and what tradeoffs it
+          reflects.</span
+        >
+      </button>
+      <div class="layer-fallthrough">▼ depth of understanding ▼</div>
+    </div>
+  </div>
+</div>
+
+<div class="slide">
+  <div class="slide-text">
+    <h2>And the Clankers Stole It</h2>
+    <p>
+      Each keystroke brings order to something, and that's deeply fulfilling.
+      And the Clankers stole it.
+    </p>
+    <p>
+      OK &mdash; they didn't steal it. I handed it over. The value of writing
+      code lay in the decisions I made while
+      <strong>in contact with the problem</strong>, and a harness removes
+      those decisions. I got the output without the exploration.
+    </p>
+    <p>
+      The process of building my understanding was removed &mdash; and I'm
+      determined to get it back.
+    </p>
+  </div>
+  <div class="slide-animation">
+    <div class="outro-quote">
+      When I write, the solution is partly a way of thinking. The code is a
+      side effect of that exploration as much as its output.
+    </div>
+  </div>
+</div>
+
+<div class="slide">
+  <div class="slide-text">
+    <h2>What the Harness Removes</h2>
+    <p>
+      When I moved to a harness, I lost three things &mdash; each one maps to
+      the layers I used to build by hand:
+    </p>
+    <ul>
+      <li><strong>Contact</strong> with the problem space.</li>
+      <li><strong>Ownership</strong> through decisions.</li>
+      <li><strong>Wisdom and context</strong>.</li>
+    </ul>
+    <p>
+      The code can still come from a harness. The decisions, tradeoffs, and
+      context can't &mdash; they need to pass through me again.
+    </p>
+  </div>
+  <div class="slide-animation">
+    <div class="lost-list" id="lostList">
+      <button class="lost-item" type="button">
+        <span class="lost-marker"></span>
+        <span class="lost-text">
+          <span class="lost-name">Contact with the problem space</span>
+          <span class="lost-detail"
+            >A prompt and a PR give me an answer without the nuance I would
+            have discovered &mdash; the nuance that lets me predict and justify
+            the code.</span
+          >
+        </span>
+      </button>
+      <button class="lost-item" type="button">
+        <span class="lost-marker"></span>
+        <span class="lost-text">
+          <span class="lost-name">Ownership through decisions</span>
+          <span class="lost-detail"
+            >I feel engaged when I'm choosing or rejecting ideas, not when I'm
+            reviewing them. By default the model hides its reasoning.</span
+          >
+        </span>
+      </button>
+      <button class="lost-item" type="button">
+        <span class="lost-marker"></span>
+        <span class="lost-text">
+          <span class="lost-name">Wisdom and context</span>
+          <span class="lost-detail"
+            >The model doesn't know the business rules, organizational
+            realities, or historical constraints. It fills gaps with its own
+            assumptions.</span
+          >
+        </span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="slide">
+  <div class="slide-text">
+    <h2>Friction as a Service</h2>
+    <p>
+      I have a diagnosis and a direction. The thinking I lost happened between
+      the prompt and the output, and the agent removed it by making every step
+      frictionless.
+    </p>
+    <p>
+      So the fix is to put friction back &mdash; <strong>deliberately</strong
+      >, where the thinking used to happen. Friction is how I take it back.
+    </p>
+    <p>
+      <em>Turn the dial.</em> The goal isn't maximum friction &mdash; it's
+      friction at the right spots, low enough not to route around.
+    </p>
+  </div>
+  <div class="slide-animation">
+    <div class="friction-stage">
+      <div class="friction-dial-wrap">
+        <div
+          class="friction-dial"
+          id="frictionDial"
+          role="slider"
+          aria-label="Friction level"
+          aria-valuemin="0"
+          aria-valuemax="10"
+          aria-valuenow="3"
+          tabindex="0"
+        >
+          <span class="friction-track"></span>
+          <span class="friction-pointer" id="frictionPointer"></span>
+          <span class="friction-hub"></span>
+        </div>
+      </div>
+      <div class="friction-readout" id="frictionReadout">friction: 3/10</div>
+      <div class="friction-zones">
+        <span>frictionless</span>
+        <span>right spot</span>
+        <span>route-around</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="slide">
+  <div class="slide-text">
+    <h2>Two Forms of Friction</h2>
+    <p>
+      I'm working on friction in two forms, aimed at different parts of the
+      loss:
+    </p>
+    <ul>
+      <li>
+        <strong>Process friction</strong> &mdash; taking back the chores:
+        tickets, branches, commits, PR descriptions. Their value isn't in the
+        output; it's in the checkpoint.
+      </li>
+      <li>
+        <strong>Cognitive friction</strong> &mdash; built into the workflow
+        itself, putting decisions back in my hands.
+      </li>
+    </ul>
+    <p>
+      If I can't write a commit message or a problem/solution description, I
+      don't understand the change. That's my signal.
+    </p>
+  </div>
+  <div class="slide-animation">
+    <div class="friction-forms">
+      <div class="form-card process">
+        <div class="form-label">Process friction</div>
+        <p>The chores, taken back as checkpoints.</p>
+        <div class="form-chips">
+          <span class="form-chip">tickets</span>
+          <span class="form-chip">branches</span>
+          <span class="form-chip">commits</span>
+          <span class="form-chip">PR descriptions</span>
+        </div>
+      </div>
+      <div class="form-card cognitive">
+        <div class="form-label">Cognitive friction</div>
+        <p>Baked into the workflow, so decisions pass through me again.</p>
+        <div class="form-chips">
+          <span class="form-chip">restate the problem</span>
+          <span class="form-chip">options + recommendation</span>
+          <span class="form-chip">question with a default</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="slide">
+  <div class="slide-text">
+    <h2>The Rules, Mapped to the Layers</h2>
+    <p>
+      My <strong>Universal Agent Harness Preferences</strong> file &mdash; the
+      AGENTS.md rules &mdash; are where cognitive friction lives. Each rule
+      restores one of the layers the harness removed:
+    </p>
+    <ul>
+      <li><strong>Contact</strong> &mdash; restate the problem first.</li>
+      <li><strong>Ownership</strong> &mdash; options and a recommendation, then wait.</li>
+      <li><strong>Context</strong> &mdash; ambiguity becomes a question with a default.</li>
+      <li><strong>Volume</strong> &mdash; small increments, confirmation between.</li>
+      <li><strong>Readability</strong> &mdash; code stays the clearest place to understand a change.</li>
+    </ul>
+  </div>
+  <div class="slide-animation">
+    <div class="mapping" id="mapping">
+      <div class="mapping-step mapping-head">
+        <span></span>
+        <span class="mapping-layer" style="color: var(--text-subtle)"
+          >rule &rarr; what it restores</span
+        >
+      </div>
+      <div class="mapping-step">
+        <span></span>
+        <span
+          ><span class="mapping-rule">Talk</span>
+          <span class="mapping-to">&rarr;</span>
+          <span class="mapping-layer">Contact</span></span
+        >
+      </div>
+      <div class="mapping-step">
+        <span></span>
+        <span
+          ><span class="mapping-rule">Own</span>
+          <span class="mapping-to">&rarr;</span>
+          <span class="mapping-layer">Ownership</span></span
+        >
+      </div>
+      <div class="mapping-step">
+        <span></span>
+        <span
+          ><span class="mapping-rule">Ask</span>
+          <span class="mapping-to">&rarr;</span>
+          <span class="mapping-layer">Context</span></span
+        >
+      </div>
+      <div class="mapping-step">
+        <span></span>
+        <span
+          ><span class="mapping-rule">Small</span>
+          <span class="mapping-to">&rarr;</span>
+          <span class="mapping-layer">Volume</span></span
+        >
+      </div>
+      <div class="mapping-step">
+        <span></span>
+        <span
+          ><span class="mapping-rule">Readable</span>
+          <span class="mapping-to">&rarr;</span>
+          <span class="mapping-layer">Readability</span></span
+        >
+      </div>
+      <div class="mapping-note" id="mappingNote">
+        click a rule above to see which layer it restores
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="slide">
+  <div class="slide-text">
+    <h2>Friction Has a Cost</h2>
+    <p>
+      If the checkpoints get heavy enough, I'll route around them and end up
+      back in the frictionless workflow.
+    </p>
+    <p>
+      The trivial-change carve-out, the design/trivial split, and the skip
+      rules are my attempt to keep friction where the thinking is &mdash; and
+      out of the way everywhere else.
+    </p>
+    <p>Whether that balance holds is what I'm still finding out.</p>
+  </div>
+  <div class="slide-animation">
+    <div class="friction-forms">
+      <div class="form-card" style="border-color: var(--text-subtle)">
+        <div class="form-label" style="color: var(--text-subtle)"
+          >If checkpoints get heavy</div
+        >
+        <p>I'll route around them &mdash; and land back in frictionless.</p>
+      </div>
+      <div class="form-card" style="border-color: #22aa66">
+        <div class="form-label" style="color: #22aa66">The balance</div>
+        <p>
+          Keep friction where the thinking happens; keep it out of the way
+          everywhere else.
+        </p>
+        <div class="form-chips">
+          <span class="form-chip">trivial carve-out</span>
+          <span class="form-chip">skip rules</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="slide">
+  <div class="slide-text">
+    <h2>Not a Template</h2>
+    <p>
+      This is my version of the solution &mdash; not a template. The friction
+      points that bring you back into the work will probably be different for
+      you.
+    </p>
+    <p>
+      And I think that's the point: the goal isn't to make coding feel like it
+      used to. It's to keep <strong>me</strong> in the loop &mdash; the one
+      who understands the problem, the organization, and the business.
+    </p>
+  </div>
+  <div class="slide-animation">
+    <div class="outro-quote">
+      <span class="em">The friction points that bring</span>
+      <strong>you</strong>
+      <span class="em">back into the work will probably be different &mdash;
+      and I think that's the point.</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    /* ---- Slide 1: impose order on scattered dots ---- */
+    const arena = document.getElementById("orderArena");
+    const toggle = document.getElementById("orderToggle");
+    const caption = document.getElementById("orderCaption");
+    if (arena && toggle && caption) {
+      const dots = [];
+      const n = 21;
+      const radius = 74;
+      const cx = 120;
+      const cy = 120;
+      let ordered = false;
+
+      const randomPoint = () => {
+        let x, y;
+        do {
+          x = Math.random() * 200 + 20;
+          y = Math.random() * 200 + 20;
+        } while (Math.hypot(x - cx, y - cy) > radius + 6);
+        return { x, y };
+      };
+
+      const gridPoint = (i) => {
+        const col = i % 5;
+        const row = Math.floor(i / 5);
+        return {
+          x: cx - 44 + col * 22,
+          y: cy - 36 + row * 22,
+        };
+      };
+
+      for (let i = 0; i < n; i++) {
+        const dot = document.createElement("span");
+        dot.className = "order-dot";
+        const p = randomPoint();
+        dot.style.left = "0px";
+        dot.style.top = "0px";
+        dot.style.transform = `translate(${p.x - 5}px, ${p.y - 5}px)`;
+        arena.appendChild(dot);
+        dots.push({ el: dot, scattered: p, ordered: gridPoint(i) });
+      }
+
+      const showDots = () => {
+        dots.forEach((d) => (d.el.style.opacity = "1"));
+      };
+      setTimeout(showDots, 120);
+
+      function setPositions(useOrdered) {
+        dots.forEach((d) => {
+          const p = useOrdered ? d.ordered : d.scattered;
+          d.el.style.transform = `translate(${p.x - 5}px, ${p.y - 5}px)`;
+        });
+      }
+
+      function applyOrder(next) {
+        ordered = next;
+        arena.classList.toggle("ordered", ordered);
+        setPositions(ordered);
+        toggle.textContent = ordered ? "disperse" : "impose order";
+        caption.textContent = ordered
+          ? "order imposed: structure where there was noise"
+          : "back to scattered";
+      }
+
+      toggle.addEventListener("click", (e) => {
+        e.stopPropagation();
+        applyOrder(!ordered);
+      });
+      arena.addEventListener("click", () => applyOrder(true));
+      applyOrder(false);
+    }
+
+    /* ---- Slide 2: reveal the shipping arch ---- */
+    const pillarStage = document.getElementById("pillarStage");
+    if (pillarStage) {
+      pillarStage.addEventListener("pointerenter", () => {
+        pillarStage.classList.add("reveal");
+      });
+      pillarStage.addEventListener("pointerleave", () => {
+        pillarStage.classList.remove("reveal");
+      });
+    }
+
+    /* ---- Slide 4: four layers accordion ---- */
+    const layers = Array.from(document.querySelectorAll("#layers .layer"));
+    layers.forEach((layer) => {
+      layer.addEventListener("click", () => {
+        const isOpen = layer.classList.contains("open");
+        layers.forEach((l) => l.classList.remove("open"));
+        if (!isOpen) layer.classList.add("open");
+      });
+    });
+
+    /* ---- Slide 6: lost list accordion ---- */
+    const lostItems = Array.from(
+      document.querySelectorAll("#lostList .lost-item"),
+    );
+    lostItems.forEach((item) => {
+      item.addEventListener("click", () => {
+        const isOpen = item.classList.contains("open");
+        lostItems.forEach((i) => i.classList.remove("open"));
+        if (!isOpen) item.classList.add("open");
+      });
+    });
+
+    /* ---- Slide 7: friction dial ---- */
+    const dial = document.getElementById("frictionDial");
+    const pointer = document.getElementById("frictionPointer");
+    const readout = document.getElementById("frictionReadout");
+    if (dial && pointer && readout) {
+      const MAX = 10;
+      const START = -135; // lower-left (frictionless)
+      const SWEEP = 270; // total degrees across the dial
+      let dragging = false;
+
+      function setLevel(level) {
+        level = Math.max(0, Math.min(MAX, level));
+        const angle = START + (level / MAX) * SWEEP;
+        pointer.style.transform = `rotate(${angle}deg)`;
+        readout.textContent = `friction: ${level}/10`;
+        dial.setAttribute("aria-valuenow", String(level));
+      }
+
+      function levelFromPointer(e) {
+        const rect = dial.getBoundingClientRect();
+        const dx = e.clientX - (rect.left + rect.width / 2);
+        const dy = e.clientY - (rect.top + rect.height / 2);
+        let angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+        angle = Math.max(START, Math.min(START + SWEEP, angle));
+        return Math.round(((angle - START) / SWEEP) * MAX);
+      }
+
+      setLevel(3);
+
+      dial.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        dial.setPointerCapture(e.pointerId);
+        setLevel(levelFromPointer(e));
+      });
+      dial.addEventListener("pointermove", (e) => {
+        if (dragging) setLevel(levelFromPointer(e));
+      });
+      const stopDrag = (e) => {
+        dragging = false;
+        if (e.pointerId != null) dial.releasePointerCapture(e.pointerId);
+      };
+      dial.addEventListener("pointerup", stopDrag);
+      dial.addEventListener("pointercancel", stopDrag);
+      dial.addEventListener("keydown", (e) => {
+        let level = Number(dial.getAttribute("aria-valuenow"));
+        if (e.key === "ArrowUp" || e.key === "ArrowRight") {
+          level = Math.min(MAX, level + 1);
+        } else if (e.key === "ArrowDown" || e.key === "ArrowLeft") {
+          level = Math.max(0, level - 1);
+        }
+        setLevel(level);
+        e.preventDefault();
+      });
+    }
+
+    /* ---- Slide 9: mapping rules highlight ---- */
+    const mapping = document.getElementById("mapping");
+    const mappingNote = document.getElementById("mappingNote");
+    if (mapping && mappingNote) {
+      const mappingSteps = Array.from(
+        mapping.querySelectorAll(".mapping-step:not(.mapping-head)"),
+      );
+      const defaultNote = mappingNote.textContent;
+      mappingSteps.forEach((step) => {
+        step.addEventListener("click", () => {
+          const rule = step.querySelector(".mapping-rule")?.textContent;
+          const layer = step.querySelector(".mapping-layer")?.textContent;
+          if (!rule || !layer) return;
+          mappingNote.textContent = `${rule} → restores ${layer}`;
+        });
+      });
+      mapping.addEventListener("mouseleave", () => {
+        mappingNote.textContent = defaultNote;
+      });
+    }
+  });
+</script>
