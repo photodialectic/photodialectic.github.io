@@ -20,12 +20,12 @@ description: Reflections on how to get fulfillment from engineering work in the 
     --acc-danger: #ff6b6b;
   }
 
-  /* -------- Pendulum intro -------- */
-  .order-pendulum {
+  /* -------- Order loop -------- */
+  .order-loop {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2rem;
+    gap: 1rem;
     width: min(100%, 380px);
   }
   .order-arena {
@@ -44,30 +44,8 @@ description: Reflections on how to get fulfillment from engineering work in the 
     background: var(--text-heading);
     opacity: 0;
     transition:
-      transform 0.5s ease-out,
-      opacity 0.5s ease-out;
-  }
-  .order-arena.ordered .order-dot {
-    opacity: 1;
-  }
-  .order-toggle {
-    position: absolute;
-    right: 1rem;
-    bottom: 1rem;
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    color: var(--text);
-    font-family: inherit;
-    font-size: 0.75rem;
-    padding: 0.4rem 0.7rem;
-    cursor: pointer;
-    border-radius: 6px;
-    transition:
-      opacity 0.2s,
-      border-color 0.2s;
-  }
-  .order-toggle:hover {
-    opacity: 0.7;
+      transform 0.9s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.9s ease-out;
   }
   .order-caption {
     font-size: 0.8rem;
@@ -76,113 +54,95 @@ description: Reflections on how to get fulfillment from engineering work in the 
     min-height: 1.4em;
   }
 
-  /* -------- Shipping loop -------- */
-  .ship-loop-zone {
+  /* -------- Shipping loop (recycle style) -------- */
+  .ship-loop {
     position: relative;
-    width: 300px;
-    height: 300px;
+    width: min(100%, 320px);
     margin: 0 auto;
   }
-  .ship-ring {
+  .ship-loop svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .ship-loop .ship-label {
     position: absolute;
-    inset: 0;
-    border: 1px dashed var(--border);
-    border-radius: 50%;
-  }
-  .ship-node {
-    position: absolute;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.35rem;
-    width: 86px;
-    text-align: center;
-  }
-  .ship-node.build {
-    top: 28px;
-    left: calc(50% - 43px);
-  }
-  .ship-node.maintain {
-    bottom: 28px;
-    left: calc(50% - 43px);
-  }
-  .ship-dot {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-  }
-  .ship-node.build .ship-dot {
-    background: var(--acc-build);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc-build) 18%, transparent);
-  }
-  .ship-node.maintain .ship-dot {
-    background: var(--acc-maintain);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc-maintain) 18%, transparent);
-  }
-  .ship-node-label {
-    font-size: 0.72rem;
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--text-heading);
-  }
-  .ship-node-sub {
-    font-size: 0.62rem;
-    color: var(--text-subtle);
-    line-height: 1.3;
-  }
-  .ship-center {
-    position: absolute;
-    top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
-    width: 92px;
-    height: 92px;
-    border-radius: 50%;
-    background: var(--card-bg);
-    border: 2px solid var(--acc-accent);
-    box-shadow: 0 0 0 6px var(--acc-accent-soft);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.2rem;
+    transform: translateX(-50%);
   }
-  .ship-center-label {
+  .ship-loop .ship-label.build {
+    top: -6px;
+  }
+  .ship-loop .ship-label.maintain {
+    bottom: -6px;
+  }
+  .ship-loop .ship-label.ship {
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .ship-loop .track {
+    fill: none;
+    stroke: var(--border-subtle);
+    stroke-width: 1;
+    stroke-dasharray: 3 5;
+  }
+  .ship-loop .arrow {
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 9 15;
+    animation: ship-flow 1.2s linear infinite;
+  }
+  .ship-loop .arrow.down {
+    stroke: var(--acc-build);
+  }
+  .ship-loop .arrow.up {
+    stroke: var(--acc-maintain);
+  }
+  .ship-loop .head {
+    stroke: none;
+  }
+  .ship-loop .head.down {
+    fill: var(--acc-build);
+  }
+  .ship-loop .head.up {
+    fill: var(--acc-maintain);
+  }
+  @keyframes ship-flow {
+    to {
+      stroke-dashoffset: -24;
+    }
+  }
+  .ship-pill {
+    display: inline-block;
     font-size: 0.7rem;
     font-weight: bold;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+  }
+  .ship-pill.build {
+    color: var(--acc-build);
+    border: 1px solid var(--acc-build);
+  }
+  .ship-pill.maintain {
+    color: var(--acc-maintain);
+    border: 1px solid var(--acc-maintain);
+  }
+  .ship-pill.ship {
     color: var(--acc-accent);
-  }
-  .ship-center-sub {
-    font-size: 0.6rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-subtle);
-  }
-  .ship-token {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 10px;
-    height: 10px;
-    margin: -5px 0 0 -5px;
-    border-radius: 50%;
-    background: var(--acc-accent);
-    animation: ship-orbit 7s linear infinite;
-  }
-  @keyframes ship-orbit {
-    from {
-      transform: rotate(0deg) translateX(130px);
-    }
-    to {
-      transform: rotate(360deg) translateX(130px);
-    }
+    border: 2px solid var(--acc-accent);
+    background: var(--acc-accent-soft);
+    padding: 0.5rem 1rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
   }
   @media (prefers-reduced-motion: reduce) {
-    .ship-token {
+    .ship-loop .arrow {
       animation: none;
+      stroke-dasharray: none;
     }
   }
 
@@ -589,24 +549,12 @@ description: Reflections on how to get fulfillment from engineering work in the 
       my work with lists and Kanban boards, I structure problems through
       software, and I bring structure to the organization through systems.
     </p>
-    <p>
-      <em>Click the button</em> to feel the difference between scattered and
-      ordered.
-    </p>
   </div>
   <div class="slide-animation">
-    <div class="order-pendulum">
-      <div class="order-arena" id="orderArena">
-        <button
-          class="order-toggle"
-          id="orderToggle"
-          aria-label="Toggle order"
-        >
-          impose order
-        </button>
-      </div>
+    <div class="order-loop" role="img" aria-label="Twenty-one scattered dots repeatedly settling into a tidy grid">
+      <div class="order-arena" id="orderArena"></div>
       <div class="order-caption" id="orderCaption">
-        twenty-one unordered thoughts
+        scattered &rarr; ordered, on repeat
       </div>
     </div>
   </div>
@@ -631,23 +579,45 @@ description: Reflections on how to get fulfillment from engineering work in the 
     </p>
   </div>
   <div class="slide-animation">
-    <div class="ship-loop-zone" role="img" aria-label="A loop flowing from building to maintenance to shipping and back, with shipping at the center">
-      <div class="ship-ring"></div>
-      <div class="ship-node build">
-        <span class="ship-dot"></span>
-        <span class="ship-node-label">Build</span>
-        <span class="ship-node-sub">create</span>
-      </div>
-      <div class="ship-node maintain">
-        <span class="ship-dot"></span>
-        <span class="ship-node-label">Maintain</span>
-        <span class="ship-node-sub">extend</span>
-      </div>
-      <div class="ship-center">
-        <span class="ship-center-label">Ship</span>
-        <span class="ship-center-sub">the goal</span>
-      </div>
-      <span class="ship-token" aria-hidden="true"></span>
+    <div class="ship-loop" role="img" aria-label="A circular loop: build at top, an arrow down the right to maintain, and a return arrow up the left, with ship in the middle">
+      <svg viewBox="0 0 300 300" width="300" height="300">
+        <ellipse cx="150" cy="150" rx="128" ry="110" class="track" />
+        <path
+          d="M214 268 C 258 230, 264 168, 226 78"
+          class="arrow down"
+          marker-end="url(#shipArrowDown)"
+        />
+        <path
+          d="M86 78 C 42 116, 36 178, 74 268"
+          class="arrow up"
+          marker-end="url(#shipArrowUp)"
+        />
+        <defs>
+          <marker
+            id="shipArrowDown"
+            markerWidth="9"
+            markerHeight="9"
+            refX="4.5"
+            refY="4.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,4.5 L0,9 Z" class="head down" />
+          </marker>
+          <marker
+            id="shipArrowUp"
+            markerWidth="9"
+            markerHeight="9"
+            refX="4.5"
+            refY="4.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,4.5 L0,9 Z" class="head up" />
+          </marker>
+        </defs>
+      </svg>
+      <span class="ship-pill ship-label build">Build</span>
+      <span class="ship-pill ship-label ship">Ship</span>
+      <span class="ship-pill ship-label maintain">Maintain</span>
     </div>
   </div>
 </div>
@@ -1024,17 +994,15 @@ description: Reflections on how to get fulfillment from engineering work in the 
 
 <script>
   document.addEventListener("DOMContentLoaded", () => {
-    /* ---- Slide 1: impose order on scattered dots ---- */
+    /* ---- Slide 1: dots scatter <-> order on a loop ---- */
     const arena = document.getElementById("orderArena");
-    const toggle = document.getElementById("orderToggle");
     const caption = document.getElementById("orderCaption");
-    if (arena && toggle && caption) {
+    if (arena && caption) {
       const dots = [];
       const n = 21;
       const radius = 74;
       const cx = 120;
       const cy = 120;
-      let ordered = false;
 
       const randomPoint = () => {
         let x, y;
@@ -1068,7 +1036,6 @@ description: Reflections on how to get fulfillment from engineering work in the 
       const showDots = () => {
         dots.forEach((d) => (d.el.style.opacity = "1"));
       };
-      setTimeout(showDots, 120);
 
       function setPositions(useOrdered) {
         dots.forEach((d) => {
@@ -1077,22 +1044,27 @@ description: Reflections on how to get fulfillment from engineering work in the 
         });
       }
 
-      function applyOrder(next) {
-        ordered = next;
-        arena.classList.toggle("ordered", ordered);
-        setPositions(ordered);
-        toggle.textContent = ordered ? "disperse" : "impose order";
-        caption.textContent = ordered
-          ? "order imposed: structure where there was noise"
-          : "back to scattered";
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      if (reduceMotion) {
+        setPositions(true);
+        caption.textContent = "order imposed: structure where there was noise";
+      } else {
+        let ordered = false;
+        function cycle() {
+          ordered = !ordered;
+          setPositions(ordered);
+          caption.textContent = ordered
+            ? "order imposed: structure where there was noise"
+            : "scattered: twenty-one unordered thoughts";
+        }
+        showDots();
+        setTimeout(() => {
+          cycle(); // scatter -> order
+          setInterval(cycle, 2600);
+        }, 700);
       }
-
-      toggle.addEventListener("click", (e) => {
-        e.stopPropagation();
-        applyOrder(!ordered);
-      });
-      arena.addEventListener("click", () => applyOrder(true));
-      applyOrder(false);
     }
 
     /* ---- Slide 4: four layers looping code edit ---- */
